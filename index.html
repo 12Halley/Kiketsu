@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIKETSU CHAT - Autenticação</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-image: url('tokyofr.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            text-align: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ff1c1c;
+            text-shadow: 0 0 20px rgba(255, 28, 28, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #aaa;
+            margin-top: 5px;
+            font-weight: 300;
+        }
+
+        /* Auth Box */
+        .auth-box {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 28, 28, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            margin-top: 100px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            position: absolute;
+        }
+
+        .auth-box.active {
+            opacity: 1;
+            pointer-events: all;
+            position: relative;
+        }
+
+        .auth-title {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 28, 28, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #ff1c1c;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(255, 28, 28, 0.2);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #ff1c1c, #cc0000);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 28, 28, 0.3);
+        }
+
+        .auth-toggle {
+            margin-top: 20px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .auth-toggle a {
+            color: #ff1c1c;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .error-msg {
+            color: #ff1c1c;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        /* Seção dos Bots */
+        .bots-section {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 120px;
+        }
+
+        .welcome-box {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            color: #ff1c1c;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .bots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .bot-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 28, 28, 0.3);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bot-card:hover {
+            transform: translateY(-8px);
+            border-color: #ff1c1c;
+            box-shadow: 0 20px 40px rgba(255, 28, 28, 0.2);
+        }
+
+        .bot-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            background: linear-gradient(45deg, #ff1c1c, #cc0000);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: #fff;
+        }
+
+        .bot-name {
+            font-size: 1.4rem;
+            color: #fff;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .bot-description {
+            color: #aaa;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .chat-btn {
+            padding: 10px 25px;
+            background: transparent;
+            border: 2px solid #ff1c1c;
+            border-radius: 20px;
+            color: #ff1c1c;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .chat-btn:hover {
+            background: #ff1c1c;
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        /* Botões flutuantes */
+        .chat-button {
+            width: 60px;
+            height: 60px;
+            background-color: #ff1c1c;
+            color: white;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .info-button {
+            width: 30px;
+            height: 30px;
+            background-color: rgba(255, 28, 28, 0.7);
+            color: white;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            text-align: center;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-top: 1px solid #e62429;
+            width: 100%;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .auth-box {
+                padding: 30px 20px;
+                margin: 100px 10px 0;
+            }
+            
+            .bots-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1 class="logo">KIKETSU CHAT</h1>
+        <p class="subtitle">BATE-PAPO, MISSÕES E DUELOS</p>
+    </div>
+
+    <div class="container">
+        <!-- Tela de Login -->
+        <div class="auth-box" id="loginSection">
+            <h2 class="auth-title">Login</h2>
+            
+            <div class="input-group">
+                <label for="loginEmail" class="input-label">E-mail</label>
+                <input type="email" class="input-field" id="loginEmail" placeholder="seu@email.com" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="loginPassword" class="input-label">Senha</label>
+                <input type="password" class="input-field" id="loginPassword" placeholder="••••••" minlength="6" required>
+            </div>
+            
+            <button class="auth-btn" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i> ENTRAR
+            </button>
+            
+            <div class="auth-toggle">
+                Não tem uma conta? <a id="showRegister">Crie uma conta</a>
+            </div>
+            
+            <div class="error-msg" id="loginError"></div>
+        </div>
+
+        <!-- Tela de Registro -->
+        <div class="auth-box" id="registerSection">
+            <h2 class="auth-title">Criar Conta</h2>
+            
+            <div class="input-group">
+                <label for="registerName" class="input-label">Nome de Usuário (mínimo 3 caracteres)</label>
+                <input type="text" class="input-field" id="registerName" placeholder="Seu nome" minlength="3" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="registerEmail" class="input-label">E-mail</label>
+                <input type="email" class="input-field" id="registerEmail" placeholder="seu@email.com" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="registerPassword" class="input-label">Senha (mínimo 6 caracteres)</label>
+                <input type="password" class="input-field" id="registerPassword" placeholder="••••••" minlength="6" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="registerConfirm" class="input-label">Confirme a Senha</label>
+                <input type="password" class="input-field" id="registerConfirm" placeholder="••••••" minlength="6" required>
+            </div>
+            
+            <button class="auth-btn" id="registerBtn">
+                <i class="fas fa-user-plus"></i> CRIAR CONTA
+            </button>
+            
+            <div class="auth-toggle">
+                Já tem uma conta? <a id="showLogin">Faça login</a>
+            </div>
+            
+            <div class="error-msg" id="registerError"></div>
+        </div>
+
+        <!-- Seção dos Bots (após login) -->
+        <div class="bots-section" id="botsSection">
+            <div class="welcome-box">
+                <h2 class="welcome-title">Olá, <span id="userName"></span>!</h2>
+            </div>
+
+            <div class="bots-grid">
+                <!-- Bot Duelo -->
+                <div class="bot-card" data-bot="duelo">
+                    <div class="bot-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <h3 class="bot-name">BOT DE DUELO</h3>
+                    <p class="bot-description">
+                        Controla duelos como um mestre de cerimônias, organizando batalhas e garantindo justiça nas competições.
+                    </p>
+                    <button class="chat-btn">
+                        <i class="fas fa-comments"></i> Abrir Chat
+                    </button>
+                </div>
+
+                <!-- Bot Missão -->
+                <div class="bot-card" data-bot="missao">
+                    <div class="bot-icon">
+                        <i class="fas fa-crosshairs"></i>
+                    </div>
+                    <h3 class="bot-name">BOT DE MISSÃO</h3>
+                    <p class="bot-description">
+                        Cria missões personalizadas para ganhar experiência e subir de nível no ranking, com desafios adaptados ao seu progresso.
+                    </p>
+                    <button class="chat-btn">
+                        <i class="fas fa-comments"></i> Abrir Chat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão de informação -->
+    <div class="info-button">
+        <i class="fas fa-info"></i>
+    </div>
+
+    <!-- Botão de chat -->
+    <div class="chat-button">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Halley Michel. Todos os direitos reservados.</p>
+    </footer>
+
+    <!-- Scripts -->
+   <script src="firebase-auth.js" type="module"></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>

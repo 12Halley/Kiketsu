@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Red Chat - Sistema</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+     
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .home-screen {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .home-header {
+            background: linear-gradient(145deg, rgba(0,0,0,0.9), rgba(20,20,20,0.9));
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,28,28,0.3);
+        }
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .user-profile:hover {
+            background: rgba(255,28,28,0.1);
+        }
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff1c1c, #ff6b6b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: #fff;
+            border: 3px solid rgba(255,28,28,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .user-avatar .camera-icon {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 20px;
+            height: 20px;
+            background: #ff1c1c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            border: 2px solid #000;
+        }
+        .user-info h2 {
+            color: #ff1c1c;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        .user-status {
+            color: #00ff41;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
+        }
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            background: #00ff41;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        .offline-dot {
+            width: 10px;
+            height: 10px;
+            background: #888;
+            border-radius: 50%;
+        }
+        .nav-bar {
+            display: flex;
+            background: rgba(0,0,0,0.8);
+            border-bottom: 1px solid rgba(255,28,28,0.3);
+        }
+        .nav-item {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        .nav-item.active {
+            background: rgba(255,28,28,0.1);
+            border-bottom-color: #ff1c1c;
+        }
+        .nav-item:hover {
+            background: rgba(255,28,28,0.05);
+        }
+        .nav-icon {
+            font-size: 1.2rem;
+            color: #ff1c1c;
+            margin-bottom: 5px;
+        }
+        .nav-label {
+            font-size: 0.8rem;
+            color: #ccc;
+            font-weight: 500;
+        }
+        .chat-list-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        .chat-list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-list-container::-webkit-scrollbar-thumb {
+            background: #ff1c1c;
+            border-radius: 3px;
+        }
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            position: relative;
+        }
+        .chat-item:hover {
+            background: rgba(255,28,28,0.1);
+            border-color: rgba(255,28,28,0.3);
+            transform: translateX(5px);
+        }
+        .chat-avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #666, #888);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+        }
+        .chat-avatar.gang {
+            background: linear-gradient(45deg, #ff1c1c, #cc0000);
+            box-shadow: 0 0 20px rgba(255,28,28,0.3);
+        }
+        .chat-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .online-indicator {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 16px;
+            height: 16px;
+            background: #00ff41;
+            border: 3px solid #000;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        .chat-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .chat-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .chat-name {
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .chat-time {
+            color: #888;
+            font-size: 0.75rem;
+        }
+        .chat-preview {
+            color: #aaa;
+            font-size: 0.9rem;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .unread-badge {
+            background: #ff1c1c;
+            color: #fff;
+            border-radius: 12px;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            min-width: 20px;
+            text-align: center;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        .chat-screen {
+            height: 100vh;
+            display: none;
+            flex-direction: column;
+        }
+        .chat-screen.active {
+            display: flex;
+        }
+        .chat-screen-header {
+            background: linear-gradient(145deg, rgba(0,0,0,0.9), rgba(20,20,20,0.9));
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255,28,28,0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .back-to-home {
+            background: none;
+            border: none;
+            color: #ff1c1c;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .back-to-home:hover {
+            background: rgba(255,28,28,0.1);
+        }
+        .chat-screen-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff1c1c, #cc0000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #fff;
+            overflow: hidden;
+        }
+        .chat-screen-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .chat-screen-info h3 {
+            color: #ff1c1c;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .chat-screen-status {
+            color: #aaa;
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+        }
+        .messages-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        .messages-area::-webkit-scrollbar-thumb {
+            background: #ff1c1c;
+            border-radius: 4px;
+        }
+        .message {
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #666, #888);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: #fff;
+            overflow: hidden;
+        }
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .message-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .message-name {
+            color: #ff6b6b;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .message-time {
+            color: #888;
+            font-size: 0.75rem;
+        }
+        .add-friend-btn {
+            background: linear-gradient(45deg, #4CAF50, #66BB6A);
+            border: none;
+            color: #fff;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .add-friend-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(76,175,80,0.4);
+        }
+        .add-friend-btn.added {
+            background: linear-gradient(45deg, #ff1c1c, #cc0000);
+        }
+        .message-content {
+            background: rgba(255,255,255,0.05);
+            padding: 12px 15px;
+            border-radius: 12px;
+            border-left: 3px solid rgba(255,28,28,0.5);
+            margin-left: 45px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        .message.own {
+            align-self: flex-end;
+        }
+        .message.own .message-header {
+            flex-direction: row-reverse;
+        }
+        .message.own .message-info {
+            flex-direction: row-reverse;
+        }
+        .message.own .message-name {
+            color: #ff1c1c;
+        }
+        .message.own .message-content {
+            background: rgba(255,28,28,0.15);
+            border-left: 3px solid #ff1c1c;
+            margin-left: 0;
+            margin-right: 45px;
+        }
+        .message-image {
+            max-width: 250px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .message-image:hover {
+            transform: scale(1.05);
+        }
+        .audio-player {
+            background: rgba(255,28,28,0.1);
+            border: 1px solid rgba(255,28,28,0.3);
+            border-radius: 25px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 200px;
+        }
+        .audio-btn {
+            background: #ff1c1c;
+            border: none;
+            color: #fff;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .audio-btn:hover {
+            background: #cc0000;
+            transform: scale(1.1);
+        }
+        .audio-progress {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            position: relative;
+        }
+        .audio-progress-bar {
+            height: 100%;
+            background: #ff1c1c;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+        .audio-time {
+            font-size: 0.8rem;
+            color: #ccc;
+            min-width: 35px;
+            text-align: right;
+        }
+        .duel-message {
+            background: linear-gradient(145deg, rgba(255,152,0,0.2), rgba(255,193,7,0.1));
+            border: 1px solid #ff9800;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            position: relative;
+        }
+        .duel-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .duel-icon {
+            color: #ff9800;
+            font-size: 1.5rem;
+        }
+        .duel-title {
+            color: #ff9800;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .duel-content {
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        .duel-challenger {
+            color: #ff9800;
+            font-weight: 600;
+        }
+        .duel-target {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+        .duel-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .duel-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        .accept-duel-btn {
+            background: linear-gradient(45deg, #4CAF50, #66BB6A);
+            color: #fff;
+        }
+        .decline-duel-btn {
+            background: linear-gradient(45deg, #f44336, #e57373);
+            color: #fff;
+        }
+        .duel-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .input-area {
+            padding: 20px;
+            background: linear-gradient(145deg, rgba(0,0,0,0.9), rgba(20,20,20,0.9));
+            border-top: 1px solid rgba(255,28,28,0.3);
+        }
+        .input-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .message-input {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,28,28,0.3);
+            border-radius: 25px;
+            color: #fff;
+            outline: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            resize: vertical;
+            min-height: 50px;
+            max-height: 120px;
+        }
+        .message-input::placeholder {
+            color: #aaa;
+        }
+        .message-input:focus {
+            border-color: #ff1c1c;
+            box-shadow: 0 0 15px rgba(255,28,28,0.3);
+            background: rgba(255,255,255,0.15);
+        }
+        .media-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .media-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,28,28,0.1);
+            border: 1px solid rgba(255,28,28,0.3);
+            border-radius: 50%;
+            color: #ff1c1c;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .media-btn:hover {
+            background: rgba(255,28,28,0.2);
+            transform: scale(1.1);
+        }
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #ff1c1c, #cc0000);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        .send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255,28,28,0.4);
+        }
+        .send-btn.recording {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+            animation: recordingPulse 1s infinite;
+        }
+        .profile-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .profile-modal.show {
+            display: flex;
+        }
+        .profile-content {
+            background: linear-gradient(145deg, rgba(0,0,0,0.9), rgba(20,20,20,0.9));
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,28,28,0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        .profile-title {
+            color: #ff1c1c;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff1c1c, #ff6b6b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #fff;
+            margin: 0 auto 20px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .upload-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .profile-avatar-large:hover .upload-overlay {
+            opacity: 1;
+        }
+        .file-input {
+            display: none;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .modal-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .upload-btn {
+            background: linear-gradient(45deg, #ff1c1c, #cc0000);
+            color: #fff;
+        }
+        .close-modal-btn {
+            background: #666;
+            color: #fff;
+        }
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .image-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+        }
+        .image-modal.show {
+            display: flex;
+        }
+        .image-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 8px;
+        }
+        .image-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,28,28,0.8);
+            border: none;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        .typing-indicator {
+            display: none;
+            padding: 10px 20px;
+            color: #aaa;
+            font-style: italic;
+            font-size: 0.9rem;
+            background: rgba(255,28,28,0.05);
+            margin: 10px 20px;
+            border-radius: 20px;
+        }
+        .typing-indicator.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        .typing-dots {
+            display: inline-flex;
+            gap: 3px;
+            margin-left: 8px;
+        }
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            background: #ff1c1c;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        .empty-icon {
+            font-size: 4rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .empty-title {
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        .empty-text {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        .connection-status.online {
+            background: rgba(76,175,80,0.9);
+            color: #fff;
+        }
+        .connection-status.offline {
+            background: rgba(244,67,54,0.9);
+            color: #fff;
+        }
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: rgba(255,28,28,0.9);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+        }
+        .notification.show {
+            transform: translateX(0);
+        }
+        .create-group-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #ff1c1c, #cc0000);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255,28,28,0.4);
+            z-index: 100;
+            display: none;
+        }
+        .create-group-btn:hover {
+            transform: scale(1.1);
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(0.95); }
+        }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1.2); opacity: 1; }
+        }
+        @keyframes recordingPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        @media (max-width: 768px) {
+            .home-header { padding: 15px; }
+            .user-avatar { width: 50px; height: 50px; font-size: 1.5rem; }
+            .chat-item { padding: 12px 10px; }
+            .chat-avatar { width: 45px; height: 45px; font-size: 1.1rem; }
+            .messages-area { padding: 15px; }
+            .input-area { padding: 15px; }
+            .media-controls { flex-wrap: wrap; }
+        }
+        
+        @media (max-height: 600px), (max-width: 768px) {
+            .home-screen, .chat-screen {
+                height: 100vh;
+                overflow: hidden;
+            }
+            
+            .chat-list-container, .messages-area {
+                height: calc(100vh - 250px) !important;
+                max-height: none !important;
+                overflow-y: auto;
+                padding-bottom: 80px;
+            }
+            
+            .input-area {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 10px 15px !important;
+                background: linear-gradient(145deg, rgba(0,0,0,0.95), rgba(20,20,20,0.95)) !important;
+                z-index: 1000;
+                box-shadow: 0 -2px 10px rgba(0,0,0,0.5);
+            }
+            
+            .input-container {
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .message-input {
+                min-height: 40px !important;
+                max-height: 80px !important;
+                padding: 10px 15px !important;
+            }
+            
+            .send-btn {
+                width: 45px !important;
+                height: 45px !important;
+                flex-shrink: 0;
+            }
+            
+            .media-controls {
+                display: none;
+            }
+        }
+    </style>
+     
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-storage-compat.js"></script>
+     
+</head>
+<body>
+    <div class="connection-status online" id="connectionStatus">
+        <i class="fas fa-wifi"></i> Online
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <button class="create-group-btn" id="createGroupBtn" title="Criar Grupo">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <div class="home-screen" id="homeScreen">
+        <div class="home-header">
+            <div class="user-profile" onclick="openProfileModal()">
+                <div class="user-avatar" id="userAvatar">
+                    <i class="fas fa-user"></i>
+                    <div class="camera-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <h2 id="userName">Carregando...</h2>
+                    <div class="user-status">
+                        <div class="online-dot"></div>
+                        Online no Red Chat
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-bar">
+            <div class="nav-item active">
+                <div class="nav-icon"><i class="fas fa-comments"></i></div>
+                <div class="nav-label">Conversas</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-users"></i></div>
+                <div class="nav-label">Grupos</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon"><i class="fas fa-heart"></i></div>
+                <div class="nav-label">Amigos</div>
+            </div>
+        </div>
+
+        <div class="chat-list-container" id="chatListContainer">
+            <div class="chat-item" data-chat="geral" onclick="openChat('geral')">
+                <div class="chat-avatar gang">
+                    <i class="fas fa-users"></i>
+                    <div class="online-indicator"></div>
+                </div>
+                <div class="chat-content">
+                    <div class="chat-header-info">
+                        <div class="chat-name">Geral 🌐</div>
+                        <div class="chat-time">agora</div>
+                    </div>
+                    <div class="chat-preview">Grupo principal • <span id="geralMemberCount">0</span> membros online</div>
+                </div>
+                <div class="unread-badge" id="geralUnread" style="display: none;">0</div>
+            </div>
+
+            <div id="privateChatsList"></div>
+            <div id="groupChatsList"></div>
+
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="empty-title">Nenhuma conversa privada</div>
+                <div class="empty-text">
+                    Entre no grupo Geral e adicione amigos<br>
+                    para começar conversas privadas!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-screen" id="chatScreen">
+        <div class="chat-screen-header">
+            <button class="back-to-home" onclick="backToHome()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="chat-screen-avatar" id="chatScreenAvatar">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="chat-screen-info">
+                <h3 id="chatScreenName">Geral 🌐</h3>
+                <div class="chat-screen-status" id="chatScreenStatus">Grupo principal</div>
+            </div>
+        </div>
+
+        <div class="messages-area" id="messagesArea"></div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <span id="typingUser">Alguém</span> está digitando
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <div class="media-controls">
+                        <button class="media-btn" onclick="selectImage()" title="Enviar imagem">
+                            <i class="fas fa-image"></i>
+                        </button>
+                        <button class="media-btn" id="audioBtn" onclick="toggleAudioRecording()" title="Gravar áudio">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                    <textarea class="message-input" id="messageInput" placeholder="Digite sua mensagem..." rows="1"></textarea>
+                </div>
+                <button class="send-btn" onclick="sendMessage()" id="sendBtn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-modal" id="profileModal">
+        <div class="profile-content">
+            <h2 class="profile-title">⚙️ Configurações de Perfil</h2>
+            <div class="profile-avatar-large" id="profileAvatarLarge" onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-user"></i>
+                <div class="upload-overlay">
+                    <i class="fas fa-camera" style="font-size: 2rem;"></i>
+                </div>
+            </div>
+            <p style="color: #ccc; margin-bottom: 25px;">Clique na foto para alterar sua imagem de perfil</p>
+            <input type="file" id="fileInput" class="file-input" accept="image/*" onchange="handleImageUpload(event)">
+            <div class="modal-buttons">
+                <button class="modal-btn upload-btn" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-upload"></i> Escolher Imagem
+                </button>
+                <button class="modal-btn close-modal-btn" onclick="closeProfileModal()">
+                    <i class="fas fa-times"></i> Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="image-modal" id="imageModal" onclick="closeImageModal()">
+        <button class="image-modal-close" onclick="closeImageModal()">
+            <i class="fas fa-times"></i>
+        </button>
+        <img id="imageModalContent" src="" alt="Imagem">
+    </div>
+
+    <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageSend(event)">
+    <audio id="audioElement" preload="metadata"></audio>
+
+    <script>
+        // =============================================
+        // ESTADO DA APLICAÇÃO
+        // =============================================
+        const AppState = {
+            currentUser: null,
+            currentChat: null,
+            friends: [],
+            groups: [],
+            chatMessages: {},
+            unreadCounts: {},
+            userAvatars: {},
+            connectionStatus: 'online',
+            isRecording: false,
+            mediaRecorder: null,
+            audioChunks: [],
+            recordingStartTime: 0,
+            activeDuels: {},
+            isAdmin: false
+        };
+        
+        // =============================================
+        // CONFIGURAÇÃO E CONSTANTES
+        // =============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdqlAl5UTAJD2Ki3fT3UlQU1vsSmDdk2E",
+            authDomain: "kiketsu-rpg.firebaseapp.com",
+            projectId: "kiketsu-rpg",
+            storageBucket: "kiketsu-rpg.appspot.com",
+            messagingSenderId: "208663224756",
+            appId: "1:208663224756:web:9554e76544d561e25752e1"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // =============================================
+        // INICIALIZAÇÃO DO APP
+        // =============================================
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        async function initializeApp() {
+            setupAuthListener();
+            setupEventListeners();
+            adjustLayoutForKeyboard();
+        }
+
+        function setupAuthListener() {
+            firebase.auth().onAuthStateChanged(async user => {
+                if (user) {
+                    AppState.currentUser = {
+                        uid: user.uid,
+                        email: user.email,
+                        displayName: user.displayName || user.email.split('@')[0],
+                        photoURL: user.photoURL
+                    };
+                    
+                    // Verifica se é admin
+                    if (user.email === "halleymichel9@gmail.com") {
+                        AppState.isAdmin = true;
+                        document.getElementById('createGroupBtn').style.display = 'flex';
+                    }
+                    
+                    document.getElementById('userName').textContent = AppState.currentUser.displayName;
+                    await loadInitialData();
+                } else {
+                    window.location.href = "index.html";
+                }
+            });
+        }
+
+        function setupEventListeners() {
+            document.getElementById('messageInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            window.addEventListener('beforeunload', saveAllData);
+            document.addEventListener('keydown', handleKeyEvents);
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            window.addEventListener('online', updateConnectionStatus);
+            window.addEventListener('offline', updateConnectionStatus);
+        }
+
+        function adjustLayoutForKeyboard() {
+            const isMobile = window.innerWidth <= 768 || window.innerHeight <= 600;
+            const messagesArea = document.getElementById('messagesArea');
+            
+            if (isMobile) {
+                window.addEventListener('resize', function() {
+                    const visualViewport = window.visualViewport;
+                    if (visualViewport) {
+                        const keyboardHeight = window.innerHeight - visualViewport.height;
+                        if (keyboardHeight > 100) {
+                            messagesArea.style.height = `calc(${visualViewport.height}px - 250px)`;
+                            setTimeout(() => {
+                                scrollToBottom();
+                            }, 300);
+                        } else {
+                            messagesArea.style.height = 'calc(100vh - 250px)';
+                        }
+                    }
+                });
+            }
+        }
+
+        async function loadInitialData() {
+            await Promise.all([
+                loadFriends(),
+                loadGroups(),
+                loadChatMessages(),
+                loadUserAvatars()
+            ]);
+            updateUI();
+            setupRealTimeFeatures();
+        }
+
+        // =============================================
+        // FUNÇÕES UTILITÁRIAS
+        // =============================================
+        function generateId() {
+            return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'agora';
+            if (diffMins < 60) return `${diffMins}min`;
+            if (diffHours < 24) return `${diffHours}h`;
+            if (diffDays < 7) return `${diffDays}d`;
+            return date.toLocaleDateString('pt-BR');
+        }
+
+        function scrollToBottom() {
+            const messagesArea = document.getElementById('messagesArea');
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+            
+            const isKeyboardVisible = window.innerHeight > window.visualViewport?.height;
+            if (isKeyboardVisible) {
+                messagesArea.style.paddingBottom = '200px';
+                setTimeout(() => {
+                    messagesArea.scrollTop = messagesArea.scrollHeight;
+                }, 50);
+            }
+        }
+
+        function handleKeyEvents(e) {
+            if (e.key === 'Escape' && AppState.currentChat) {
+                backToHome();
+            }
+            if (e.key === 'Escape') {
+                closeImageModal();
+            }
+        }
+
+        function handleVisibilityChange() {
+            if (document.hidden) {
+                updateUserStatus(false);
+            } else {
+                updateUserStatus(true);
+            }
+            saveAllData();
+        }
+
+        function updateUserStatus(isOnline) {
+            if (!AppState.currentUser) return;
+            
+            const statusUpdate = {
+                online: isOnline,
+                lastSeen: new Date().toISOString()
+            };
+            
+            firebase.firestore().collection('users').doc(AppState.currentUser.uid)
+                .update(statusUpdate)
+                .catch(error => console.error("Erro ao atualizar status:", error));
+        }
+
+        function showNotification(message, duration = 3000) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, duration);
+        }
+
+        // =============================================
+        // GERENCIAMENTO DE AMIGOS
+        // =============================================
+        async function loadFriends() {
+            try {
+                const user = firebase.auth().currentUser;
+                if (!user) return;
+
+                const doc = await firebase.firestore().collection('users').doc(user.uid).get();
+                if (doc.exists && doc.data().friends) {
+                    AppState.friends = doc.data().friends;
+                    updatePrivateChatsList();
+                }
+            } catch (error) {
+                console.error("Erro ao carregar amigos:", error);
+            }
+        }
+
+        async function addFriend(userName) {
+            if (AppState.friends.some(f => f.name === userName)) return;
+
+            try {
+                const usersSnapshot = await firebase.firestore().collection('users')
+                    .where('displayName', '==', userName)
+                    .limit(1)
+                    .get();
+
+                if (usersSnapshot.empty) {
+                    showNotification('Usuário não encontrado!');
+                    return;
+                }
+
+                const userDoc = usersSnapshot.docs[0];
+                const newFriend = {
+                    id: userDoc.id,
+                    name: userName,
+                    email: userDoc.data().email,
+                    online: userDoc.data().online || false,
+                    lastSeen: userDoc.data().lastSeen || new Date().toISOString()
+                };
+
+                await firebase.firestore().collection('users').doc(AppState.currentUser.uid)
+                    .update({
+                        friends: firebase.firestore.FieldValue.arrayUnion(newFriend)
+                    });
+
+                AppState.friends.push(newFriend);
+                updatePrivateChatsList();
+                addSystemMessage('geral', `🤝 ${AppState.currentUser.displayName} e ${userName} agora são amigos!`);
+                showNotification(`Amigo ${userName} adicionado com sucesso!`);
+                
+            } catch (error) {
+                console.error("Erro ao adicionar amigo:", error);
+                showNotification('Erro ao adicionar amigo!');
+            }
+        }
+
+        // =============================================
+        // GERENCIAMENTO DE GRUPOS
+        // =============================================
+          async function loadGroups() {
+            try {
+                const groupsSnapshot = await firebase.firestore().collection('groups').get();
+                AppState.groups = groupsSnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+                
+                updateGroupChatsList();
+            } catch (error) {
+                console.error("Erro ao carregar grupos:", error);
+            }
+        }
+
+        async function createGroup() {
+            if (!AppState.isAdmin) {
+                showNotification("Apenas administradores podem criar grupos");
+                return;
+            }
+
+            const groupName = prompt("Digite o nome do novo grupo:");
+            if (!groupName) return;
+
+            try {
+                const newGroup = {
+                    name: groupName,
+                    createdBy: AppState.currentUser.uid,
+                    createdAt: new Date().toISOString(),
+                    members: [AppState.currentUser.uid]
+                };
+
+                const docRef = await firebase.firestore().collection('groups').add(newGroup);
+                
+                // Adiciona o grupo ao estado
+                AppState.groups.push({
+                    id: docRef.id,
+                    ...newGroup
+                });
+                
+                updateGroupChatsList();
+                showNotification(`Grupo "${groupName}" criado com sucesso!`);
+            } catch (error) {
+                console.error("Erro ao criar grupo:", error);
+                showNotification("Erro ao criar grupo");
+            }
+        }
+
+        function updateGroupChatsList() {
+            const container = document.getElementById('groupChatsList');
+            
+            if (AppState.groups.length === 0) return;
+            
+            container.innerHTML = AppState.groups.map(group => {
+                const lastMessage = getLastMessage(group.id);
+                const unreadCount = AppState.unreadCounts[group.id] || 0;
+                
+                return `
+                    <div class="chat-item" data-chat="${group.id}" onclick="openChat('${group.id}')">
+                        <div class="chat-avatar gang">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="chat-content">
+                            <div class="chat-header-info">
+                                <div class="chat-name">${group.name}</div>
+                                <div class="chat-time">${lastMessage ? formatTime(lastMessage.timestamp) : ''}</div>
+                            </div>
+                            <div class="chat-preview">${getMessagePreview(lastMessage)}</div>
+                        </div>
+                        ${unreadCount > 0 ? `<div class="unread-badge">${unreadCount}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =============================================
+        // GERENCIAMENTO DE CHAT
+        // =============================================
+        async function loadChatMessages() {
+            try {
+                // Carrega mensagens do grupo principal
+                const geralMessages = await firebase.firestore().collection('chats')
+                    .doc('geral')
+                    .collection('messages')
+                    .orderBy('timestamp', 'desc')
+                    .limit(100)
+                    .get();
+
+                AppState.chatMessages['geral'] = geralMessages.docs
+                    .map(doc => ({ id: doc.id, ...doc.data() }))
+                    .reverse();
+
+                // Carrega mensagens de chats privados
+                for (const friend of AppState.friends) {
+                    const privateMessages = await firebase.firestore().collection('chats')
+                        .doc(friend.id)
+                        .collection('messages')
+                        .orderBy('timestamp', 'desc')
+                        .limit(100)
+                        .get();
+
+                    AppState.chatMessages[friend.id] = privateMessages.docs
+                        .map(doc => ({ id: doc.id, ...doc.data() }))
+                        .reverse();
+                }
+                
+                // Carrega mensagens de grupos
+                for (const group of AppState.groups) {
+                    const groupMessages = await firebase.firestore().collection('chats')
+                        .doc(group.id)
+                        .collection('messages')
+                        .orderBy('timestamp', 'desc')
+                        .limit(100)
+                        .get();
+
+                    AppState.chatMessages[group.id] = groupMessages.docs
+                        .map(doc => ({ id: doc.id, ...doc.data() }))
+                        .reverse();
+                }
+            } catch (error) {
+                console.error("Erro ao carregar mensagens:", error);
+            }
+        }
+
+        function getLastMessage(chatId) {
+            const messages = AppState.chatMessages[chatId] || [];
+            return messages.length > 0 ? messages[messages.length - 1] : null;
+        }
+
+        function getMessagePreview(message) {
+            if (!message) return 'Iniciar conversa';
+            
+            switch (message.type) {
+                case 'image': return '📷 Imagem';
+                case 'audio': return '🎵 Áudio';
+                case 'system': return message.content;
+                case 'duel': return '⚔️ Desafio de Duelo';
+                default: return message.content.length > 30 ? 
+                    message.content.substring(0, 30) + '...' : message.content;
+            }
+        }
+
+        function openChat(chatId) {
+            AppState.currentChat = chatId;
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('chatScreen').classList.add('active');
+
+            // Atualiza header do chat
+            if (chatId === 'geral') {
+                document.getElementById('chatScreenName').textContent = 'Geral 🌐';
+                document.getElementById('chatScreenStatus').textContent = 'Grupo principal';
+                document.getElementById('chatScreenAvatar').innerHTML = '<i class="fas fa-users"></i>';
+                document.getElementById('messageInput').placeholder = 'Digite sua mensagem...';
+            } else if (AppState.friends.some(f => f.id === chatId)) {
+                const friend = AppState.friends.find(f => f.id === chatId);
+                if (friend) {
+                    document.getElementById('chatScreenName').textContent = friend.name;
+                    document.getElementById('chatScreenStatus').textContent = 
+                        friend.online ? 'Online' : `Última vez: ${formatTime(friend.lastSeen)}`;
+                    document.getElementById('chatScreenAvatar').innerHTML = getUserAvatar(friend.name);
+                    document.getElementById('messageInput').placeholder = `Enviar mensagem para ${friend.name}...`;
+                }
+            } else {
+                const group = AppState.groups.find(g => g.id === chatId);
+                if (group) {
+                    document.getElementById('chatScreenName').textContent = group.name;
+                    document.getElementById('chatScreenStatus').textContent = `Grupo • ${group.members.length} membros`;
+                    document.getElementById('chatScreenAvatar').innerHTML = '<i class="fas fa-users"></i>';
+                    document.getElementById('messageInput').placeholder = `Enviar mensagem para ${group.name}...`;
+                }
+            }
+
+            displayMessages(chatId);
+            
+            // Marca como lido
+            AppState.unreadCounts[chatId] = 0;
+            updateUnreadBadges();
+            
+            // Foca no input
+            setTimeout(() => {
+                document.getElementById('messageInput').focus();
+                scrollToBottom();
+            }, 100);
+        }
+
+        function backToHome() {
+            document.getElementById('chatScreen').classList.remove('active');
+            document.getElementById('homeScreen').style.display = 'flex';
+            AppState.currentChat = null;
+        }
+
+        function displayMessages(chatId) {
+            const messagesArea = document.getElementById('messagesArea');
+            const messages = AppState.chatMessages[chatId] || [];
+
+            if (messages.length === 0) {
+                messagesArea.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-comments"></i></div>
+                        <div class="empty-title">Nenhuma mensagem ainda</div>
+                        <div class="empty-text">Seja o primeiro a enviar uma mensagem!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            messagesArea.innerHTML = messages.map(msg => createMessageHTML(msg, chatId)).join('');
+        }
+
+        function createMessageHTML(msg, chatId) {
+            const isOwn = msg.userId === AppState.currentUser.uid;
+            const time = formatTime(msg.timestamp);
+            const userAvatar = isOwn ? 
+                (AppState.currentUser.photoURL ? 
+                    `<img src="${AppState.currentUser.photoURL}" alt="Avatar">` : 
+                    '<i class="fas fa-user"></i>') :
+                getUserAvatar(msg.userName);
+            
+            // Tipos diferentes de mensagem
+            let messageContent = '';
+            switch (msg.type) {
+                case 'image':
+                    messageContent = `<img src="${msg.content}" alt="Imagem" class="message-image" onclick="openImageModal('${msg.content}')">`;
+                    break;
+                case 'audio':
+                    messageContent = createAudioPlayerHTML(msg.content, msg.duration || 0);
+                    break;
+                case 'system':
+                    messageContent = msg.content;
+                    break;
+                case 'duel':
+                    messageContent = createDuelMessageHTML(msg);
+                    break;
+                default:
+                    messageContent = msg.content;
+            }
+
+            return `
+                <div class="message ${isOwn ? 'own' : ''}">
+                    <div class="message-header">
+                        <div class="message-avatar">
+                            ${userAvatar}
+                        </div>
+                        <div class="message-info">
+                            <div class="message-name">${msg.userName}</div>
+                            <div class="message-time">${time}</div>
+                            ${!isOwn && chatId === 'geral' && !AppState.friends.some(f => f.name === msg.userName) ? `
+                                <button class="add-friend-btn" onclick="addFriend('${msg.userName}')" title="Adicionar amigo">
+                                    <i class="fas fa-user-plus"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="message-content">${messageContent}</div>
+                </div>
+            `;
+        }
+
+        function createDuelMessageHTML(msg) {
+            const duelData = msg.duelData;
+            const isChallenger = duelData.challengerId === AppState.currentUser.uid;
+            const isTarget = duelData.targetId === AppState.currentUser.uid;
+            const isPending = duelData.status === 'pending';
+            
+            let actionsHTML = '';
+            
+            if (isTarget && isPending) {
+                actionsHTML = `
+                    <div class="duel-actions">
+                        <button class="duel-btn accept-duel-btn" onclick="respondToDuel('${msg.id}', 'accepted')">
+                            Aceitar
+                        </button>
+                        <button class="duel-btn decline-duel-btn" onclick="respondToDuel('${msg.id}', 'declined')">
+                            Recusar
+                        </button>
+                    </div>
+                `;
+            } else if (!isPending) {
+                actionsHTML = `
+                    <div class="duel-status">
+                        Duelo ${duelData.status === 'accepted' ? 'aceito' : 'recusado'}
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="duel-message">
+                    <div class="duel-header">
+                        <div class="duel-icon">
+                            <i class="fas fa-swords"></i>
+                        </div>
+                        <div class="duel-title">Desafio de Duelo</div>
+                    </div>
+                    <div class="duel-content">
+                        <span class="duel-challenger">${duelData.challengerName}</span> desafiou 
+                        <span class="duel-target">${duelData.targetName}</span> para um duelo!
+                    </div>
+                    ${actionsHTML}
+                </div>
+            `;
+        }
+
+        async function respondToDuel(messageId, response) {
+            try {
+                const chatId = AppState.currentChat;
+                const messages = AppState.chatMessages[chatId];
+                const messageIndex = messages.findIndex(m => m.id === messageId);
+                
+                if (messageIndex === -1) return;
+                
+                const message = messages[messageIndex];
+                const duelData = message.duelData;
+                
+                if (response === 'accepted') {
+                    // Atualiza o status do duelo
+                    duelData.status = 'accepted';
+                    
+                      // Atualiza no Firestore
+                    await firebase.firestore().collection('chats')
+                        .doc(chatId)
+                        .collection('messages')
+                        .doc(messageId)
+                        .update({
+                            'duelData.status': 'accepted'
+                        });
+                    
+                    // Redireciona para a página de PvP
+                    window.location.href = `pvpduelsystem.html?challenger=${duelData.challengerId}&target=${duelData.targetId}`;
+                } else {
+                    // Atualiza o status do duelo
+                    duelData.status = 'declined';
+                    
+                    // Atualiza no Firestore
+                    await firebase.firestore().collection('chats')
+                        .doc(chatId)
+                        .collection('messages')
+                        .doc(messageId)
+                        .update({
+                            'duelData.status': 'declined'
+                        });
+                    
+                    showNotification("Duelo recusado");
+                }
+                
+                // Atualiza a mensagem na UI
+                displayMessages(chatId);
+                
+            } catch (error) {
+                console.error("Erro ao responder ao duelo:", error);
+                showNotification("Erro ao processar duelo");
+            }
+        }
+
+        function createAudioPlayerHTML(audioSrc, duration) {
+            const audioId = 'audio_' + generateId();
+            return `
+                <div class="audio-player">
+                    <button class="audio-btn" onclick="toggleAudioPlay('${audioId}', '${audioSrc}')">
+                        <i class="fas fa-play" id="icon_${audioId}"></i>
+                    </button>
+                    <div class="audio-progress" onclick="seekAudio(event, '${audioId}')">
+                        <div class="audio-progress-bar" id="progress_${audioId}"></div>
+                    </div>
+                    <div class="audio-time" id="time_${audioId}">${formatAudioTime(duration)}</div>
+                    <audio id="${audioId}" src="${audioSrc}" onended="onAudioEnded('${audioId}')" ontimeupdate="updateAudioProgress('${audioId}')"></audio>
+                </div>
+            `;
+        }
+
+        function formatAudioTime(seconds) {
+            const mins = Math.floor(seconds / 60000);
+            const secs = Math.floor((seconds % 60000) / 1000);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function addSystemMessage(chatId, content) {
+            const systemMessage = {
+                id: generateId(),
+                userId: 'system',
+                userName: 'Sistema',
+                content: content,
+                timestamp: new Date().toISOString(),
+                type: 'system'
+            };
+            
+            addMessageToChat(chatId, systemMessage);
+        }
+
+        async function addMessageToChat(chatId, message) {
+            if (!AppState.chatMessages[chatId]) {
+                AppState.chatMessages[chatId] = [];
+            }
+            
+            try {
+                await firebase.firestore().collection('chats')
+                    .doc(chatId)
+                    .collection('messages')
+                    .add(message);
+
+                AppState.chatMessages[chatId].push(message);
+                
+                if (AppState.currentChat !== chatId) {
+                    AppState.unreadCounts[chatId] = (AppState.unreadCounts[chatId] || 0) + 1;
+                    updateUnreadBadges();
+                }
+                
+                if (AppState.currentChat === chatId) {
+                    displayMessages(chatId);
+                    scrollToBottom();
+                }
+                
+            } catch (error) {
+                console.error("Erro ao enviar mensagem:", error);
+            }
+        }
+
+        // =============================================
+        // ENVIO DE MENSAGENS
+        // =============================================
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+            
+            if (!content || !AppState.currentChat || !AppState.currentUser) return;
+
+            // Verifica se é um comando de duelo
+            if (content.startsWith('!duelar @')) {
+                const targetName = content.substring(9).trim();
+                initiateDuel(targetName);
+                input.value = '';
+                return;
+            }
+
+            const message = {
+                id: generateId(),
+                userId: AppState.currentUser.uid,
+                userName: AppState.currentUser.displayName,
+                content: content,
+                timestamp: new Date().toISOString(),
+                type: 'text'
+            };
+
+            await addMessageToChat(AppState.currentChat, message);
+            input.value = '';
+            input.style.height = 'auto';
+        }
+
+        async function initiateDuel(targetName) {
+            try {
+                // Verifica se o alvo existe
+                const usersSnapshot = await firebase.firestore().collection('users')
+                    .where('displayName', '==', targetName)
+                    .limit(1)
+                    .get();
+
+                if (usersSnapshot.empty) {
+                    showNotification(`Usuário ${targetName} não encontrado!`);
+                    return;
+                }
+
+                const targetDoc = usersSnapshot.docs[0];
+                const targetId = targetDoc.id;
+                
+                // Cria a mensagem de duelo
+                const duelMessage = {
+                    id: generateId(),
+                    userId: AppState.currentUser.uid,
+                    userName: AppState.currentUser.displayName,
+                    timestamp: new Date().toISOString(),
+                    type: 'duel',
+                    duelData: {
+                        challengerId: AppState.currentUser.uid,
+                        challengerName: AppState.currentUser.displayName,
+                        targetId: targetId,
+                        targetName: targetName,
+                        status: 'pending',
+                        timestamp: new Date().toISOString()
+                    }
+                };
+
+                await addMessageToChat(AppState.currentChat, duelMessage);
+                showNotification(`Desafio enviado para ${targetName}!`);
+                
+            } catch (error) {
+                console.error("Erro ao iniciar duelo:", error);
+                showNotification("Erro ao iniciar duelo");
+            }
+        }
+
+        // =============================================
+        // MIDIA (IMAGENS/AUDIO)
+        // =============================================
+        function selectImage() {
+            document.getElementById('imageInput').click();
+        }
+
+        function handleImageSend(event) {
+            const file = event.target.files[0];
+            if (!file || !AppState.currentChat) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const storageRef = firebase.storage().ref();
+                    const filePath = `chat_images/${AppState.currentUser.uid}/${generateId()}`;
+                    const uploadTask = storageRef.child(filePath).put(file);
+
+                    uploadTask.on('state_changed',
+                        null,
+                        (error) => {
+                            console.error("Erro no upload:", error);
+                            showNotification('Erro ao enviar imagem!');
+                        },
+                        async () => {
+                            const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
+                            
+                            const message = {
+                                id: generateId(),
+                                userId: AppState.currentUser.uid,
+                                userName: AppState.currentUser.displayName,
+                                content: downloadURL,
+                                timestamp: new Date().toISOString(),
+                                type: 'image'
+                            };
+
+                            await addMessageToChat(AppState.currentChat, message);
+                        }
+                    );
+                } catch (error) {
+                    console.error("Erro ao enviar imagem:", error);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        async function toggleAudioRecording() {
+            if (!AppState.currentChat) return;
+
+            if (!AppState.isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    AppState.mediaRecorder = new MediaRecorder(stream);
+                    AppState.audioChunks = [];
+                    AppState.recordingStartTime = Date.now();
+
+                    AppState.mediaRecorder.ondataavailable = (event) => {
+                        AppState.audioChunks.push(event.data);
+                    };
+
+                    AppState.mediaRecorder.onstop = async () => {
+                        const audioBlob = new Blob(AppState.audioChunks, { type: 'audio/wav' });
+                        
+                        try {
+                            const storageRef = firebase.storage().ref();
+                            const filePath = `chat_audio/${AppState.currentUser.uid}/${generateId()}.wav`;
+                            const uploadTask = storageRef.child(filePath).put(audioBlob);
+
+                            uploadTask.on('state_changed',
+                                null,
+                                (error) => {
+                                    console.error("Erro no upload de áudio:", error);
+                                    showNotification('Erro ao enviar áudio!');
+                                },
+                                async () => {
+                                    const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
+                                    const duration = Date.now() - AppState.recordingStartTime;
+                                    
+                                    const message = {
+                                        id: generateId(),
+                                        userId: AppState.currentUser.uid,
+                                        userName: AppState.currentUser.displayName,
+                                        content: downloadURL,
+                                        timestamp: new Date().toISOString(),
+                                        type: 'audio',
+                                        duration: duration
+                                    };
+
+                                    await addMessageToChat(AppState.currentChat, message);
+                                }
+                            );
+                        } catch (error) {
+                            console.error("Erro ao processar áudio:", error);
+                        }
+
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    AppState.mediaRecorder.start();
+                    AppState.isRecording = true;
+                    
+                    document.getElementById('audioBtn').innerHTML = '<i class="fas fa-stop"></i>';
+                    document.getElementById('sendBtn').classList.add('recording');
+
+                } catch (error) {
+                    console.error('Erro ao acessar microfone:', error);
+                    showNotification('Não foi possível acessar o microfone. Verifique as permissões.');
+                }
+            } else {
+                if (AppState.mediaRecorder && AppState.mediaRecorder.state === 'recording') {
+                    AppState.mediaRecorder.stop();
+                }
+                
+                AppState.isRecording = false;
+                document.getElementById('audioBtn').innerHTML = '<i class="fas fa-microphone"></i>';
+                document.getElementById('sendBtn').classList.remove('recording');
+            }
+        }
+
+        // =============================================
+        // PLAYER DE AUDIO
+        // =============================================
+        function toggleAudioPlay(audioId, audioSrc) {
+            const audio = document.getElementById(audioId);
+            const icon = document.getElementById(`icon_${audioId}`);
+            
+            if (audio.paused) {
+                document.querySelectorAll('audio').forEach(a => {
+                    if (a.id !== audioId) {
+                        a.pause();
+                        a.currentTime = 0;
+                    }
+                });
+                
+                document.querySelectorAll('[id^="icon_"]').forEach(i => {
+                    i.className = 'fas fa-play';
+                });
+                
+                if (!audio.src && audioSrc) {
+                    audio.src = audioSrc;
+                }
+                
+                audio.play();
+                icon.className = 'fas fa-pause';
+            } else {
+                audio.pause();
+                icon.className = 'fas fa-play';
+            }
+        }
+
+        function updateAudioProgress(audioId) {
+            const audio = document.getElementById(audioId);
+            const progressBar = document.getElementById(`progress_${audioId}`);
+            const timeDisplay = document.getElementById(`time_${audioId}`);
+            
+            if (audio.duration) {
+                const progress = (audio.currentTime / audio.duration) * 100;
+                progressBar.style.width = progress + '%';
+                timeDisplay.textContent = formatAudioTime((audio.duration - audio.currentTime) * 1000);
+            }
+        }
+
+        function onAudioEnded(audioId) {
+            const icon = document.getElementById(`icon_${audioId}`);
+            const progressBar = document.getElementById(`progress_${audioId}`);
+            const audio = document.getElementById(audioId);
+            
+            icon.className = 'fas fa-play';
+            progressBar.style.width = '0%';
+            audio.currentTime = 0;
+        }
+
+        function seekAudio(event, audioId) {
+            const audio = document.getElementById(audioId);
+            const progressContainer = event.currentTarget;
+            const rect = progressContainer.getBoundingClientRect();
+            const clickX = event.clientX - rect.left;
+            const percentage = clickX / rect.width;
+            
+            if (audio.duration) {
+                audio.currentTime = percentage * audio.duration;
+            }
+        }
+
+        // =============================================
+        // GERENCIAMENTO DE IMAGENS
+        // =============================================
+        function openImageModal(imageSrc) {
+            document.getElementById('imageModalContent').src = imageSrc;
+            document.getElementById('imageModal').classList.add('show');
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('show');
+        }
+
+        async function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const storageRef = firebase.storage().ref();
+                const filePath = `user_avatars/${AppState.currentUser.uid}`;
+                const uploadTask = storageRef.child(filePath).put(file);
+
+                uploadTask.on('state_changed',
+                    null,
+                    (error) => {
+                        console.error("Erro no upload:", error);
+                        showNotification('Erro ao enviar imagem!');
+                    },
+                    async () => {
+                        const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
+                        
+                        await firebase.auth().currentUser.updateProfile({
+                            photoURL: downloadURL
+                        });
+                        
+                        await firebase.firestore().collection('users')
+                            .doc(AppState.currentUser.uid)
+                            .update({
+                                photoURL: downloadURL
+                            });
+                        
+                        AppState.currentUser.photoURL = downloadURL;
+                        updateUserAvatar();
+                        closeProfileModal();
+                        showNotification('Foto de perfil atualizada com sucesso!');
+                    }
+                );
+            } catch (error) {
+                console.error("Erro ao fazer upload do avatar:", error);
+            }
+        }
+
+        function updateUserAvatar() {
+            const avatarElements = [
+                document.getElementById('userAvatar'),
+                document.getElementById('profileAvatarLarge')
+            ];
+
+            avatarElements.forEach(element => {
+                if (AppState.currentUser.photoURL) {
+                    const isLarge = element.id === 'profileAvatarLarge';
+                    element.innerHTML = `
+                        <img src="${AppState.currentUser.photoURL}" alt="Avatar">
+                        ${isLarge ? 
+                            '<div class="upload-overlay"><i class="fas fa-camera" style="font-size: 2rem;"></i></div>' : 
+                            '<div class="camera-icon"><i class="fas fa-camera"></i></div>'
+                        }
+                    `;
+                }
+            });
+        }
+
+        function getUserAvatar(userName) {
+            return '<i class="fas fa-user"></i>';
+        }
+
+        // =============================================
+        // PERFIL DO USUÁRIO
+        // =============================================
+        function openProfileModal() {
+            document.getElementById('profileModal').classList.add('show');
+            updateUserAvatar();
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.remove('show');
+        }
+
+        // =============================================
+        // FUNÇÕES DE TEMPO REAL
+        // =============================================
+        function setupRealTimeFeatures() {
+            // Escuta novas mensagens no grupo principal
+            firebase.firestore().collection('chats')
+                .doc('geral')
+                .collection('messages')
+                .orderBy('timestamp', 'desc')
+                .limit(1)
+                .onSnapshot(snapshot => {
+                    if (!snapshot.empty) {
+                        const newMessage = snapshot.docs[0].data();
+                        if (!AppState.chatMessages['geral'].some(m => m.id === newMessage.id)) {
+                            AppState.chatMessages['geral'].push(newMessage);
+                            
+                            if (AppState.currentChat !== 'geral') {
+                                AppState.unreadCounts['geral'] = (AppState.unreadCounts['geral'] || 0) + 1;
+                                updateUnreadBadges();
+                            }
+                            
+                            if (AppState.currentChat === 'geral') {
+                                displayMessages('geral');
+                                scrollToBottom();
+                            }
+                        }
+                    }
+                });
+
+            // Escuta novas mensagens em chats privados
+            AppState.friends.forEach(friend => {
+                firebase.firestore().collection('chats')
+                    .doc(friend.id)
+                    .collection('messages')
+                    .orderBy('timestamp', 'desc')
+                    .limit(1)
+                    .onSnapshot(snapshot => {
+                        if (!snapshot.empty) {
+                            const newMessage = snapshot.docs[0].data();
+                            if (!AppState.chatMessages[friend.id].some(m => m.id === newMessage.id)) {
+                                AppState.chatMessages[friend.id].push(newMessage);
+                                
+                                if (AppState.currentChat !== friend.id) {
+                                    AppState.unreadCounts[friend.id] = (AppState.unreadCounts[friend.id] || 0) + 1;
+                                    updateUnreadBadges();
+                                }
+                                
+                                if (AppState.currentChat === friend.id) {
+                                    displayMessages(friend.id);
+                                    scrollToBottom();
+                                }
+                            }
+                        }
+                    });
+            });
+
+            // Escuta novas mensagens em grupos
+            AppState.groups.forEach(group => {
+                firebase.firestore().collection('chats')
+                    .doc(group.id)
+                    .collection('messages')
+                    .orderBy('timestamp', 'desc')
+                    .limit(1)
+                    .onSnapshot(snapshot => {
+                        if (!snapshot.empty) {
+                            const newMessage = snapshot.docs[0].data();
+                            if (!AppState.chatMessages[group.id].some(m => m.id === newMessage.id)) {
+                                AppState.chatMessages[group.id].push(newMessage);
+                                
+                                if (AppState.currentChat !== group.id) {
+                                    AppState.unreadCounts[group.id] = (AppState.unreadCounts[group.id] || 0) + 1;
+                                    updateUnreadBadges();
+                                }
+                                
+                                if (AppState.currentChat === group.id) {
+                                    displayMessages(group.id);
+                                    scrollToBottom();
+                                }
+                            }
+                        }
+                    });
+            });
+
+            // Escuta mudanças no status dos amigos
+            AppState.friends.forEach(friend => {
+                firebase.firestore().collection('users')
+                    .doc(friend.id)
+                    .onSnapshot(doc => {
+                        if (doc.exists) {
+                            const userData = doc.data();
+                            const friendIndex = AppState.friends.findIndex(f => f.id === friend.id);
+                            
+                            if (friendIndex !== -1) {
+                                AppState.friends[friendIndex].online = userData.online || false;
+                                AppState.friends[friendIndex].lastSeen = userData.lastSeen || new Date().toISOString();
+                                updatePrivateChatsList();
+                                
+                                if (AppState.currentChat === friend.id) {
+                                    document.getElementById('chatScreenStatus').textContent = 
+                                        userData.online ? 'Online' : `Última vez: ${formatTime(userData.lastSeen)}`;
+                                }
+                            }
+                        }
+                    });
+            });
+
+            // Escuta novos grupos
+            firebase.firestore().collection('groups')
+                .onSnapshot(snapshot => {
+                    snapshot.docChanges().forEach(change => {
+                        if (change.type === 'added') {
+                            const newGroup = {
+                                id: change.doc.id,
+                                ...change.doc.data()
+                            };
+                            
+                            if (!AppState.groups.some(g => g.id === newGroup.id)) {
+                                AppState.groups.push(newGroup);
+                                updateGroupChatsList();
+                            }
+                        }
+                    });
+                });
+        }
+
+        // =============================================
+        // ATUALIZAÇÃO DE UI
+        // =============================================
+        function updateUI() {
+            updatePrivateChatsList();
+            updateGroupChatsList();
+            updateUnreadBadges();
+            updateOnlineMemberCount();
+        }
+
+        function updatePrivateChatsList() {
+            const container = document.getElementById('privateChatsList');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (AppState.friends.length === 0) {
+                emptyState.style.display = 'block';
+                container.innerHTML = '';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            container.innerHTML = AppState.friends.map(friend => {
+                const lastMessage = getLastMessage(friend.id);
+                const unreadCount = AppState.unreadCounts[friend.id] || 0;
+                
+                return `
+                    <div class="chat-item" data-chat="${friend.id}" onclick="openChat('${friend.id}')">
+                        <div class="chat-avatar">
+                            ${getUserAvatar(friend.name)}
+                            ${friend.online ? '<div class="online-indicator"></div>' : '<div class="offline-dot"></div>'}
+                        </div>
+                        <div class="chat-content">
+                            <div class="chat-header-info">
+                                <div class="chat-name">${friend.name}</div>
+                                <div class="chat-time">${lastMessage ? formatTime(lastMessage.timestamp) : ''}</div>
+                            </div>
+                            <div class="chat-preview">${getMessagePreview(lastMessage)}</div>
+                        </div>
+                        ${unreadCount > 0 ? `<div class="unread-badge">${unreadCount}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateUnreadBadges() {
+            const geralBadge = document.getElementById('geralUnread');
+            const geralCount = AppState.unreadCounts['geral'] || 0;
+            geralBadge.style.display = geralCount > 0 ? 'block' : 'none';
+            geralBadge.textContent = geralCount;
+        }
+
+        function updateOnlineMemberCount() {
+            const onlineCount = AppState.friends.filter(f => f.online).length + 1;
+            document.getElementById('geralMemberCount').textContent = onlineCount;
+        }
+
+        function updateConnectionStatus() {
+            const statusElement = document.getElementById('connectionStatus');
+            if (navigator.onLine) {
+                AppState.connectionStatus = 'online';
+                statusElement.className = 'connection-status online';
+                statusElement.innerHTML = '<i class="fas fa-wifi"></i> Online';
+            } else {
+                AppState.connectionStatus = 'offline';
+                statusElement.className = 'connection-status offline';
+                statusElement.innerHTML = '<i class="fas fa-wifi"></i> Reconectando...';
+            }
+        }
+
+        // =============================================
+        // SALVAMENTO DE DADOS
+        // =============================================
+        async function saveAllData() {
+            if (!AppState.currentUser) return;
+
+            try {
+                await firebase.firestore().collection('users')
+                    .doc(AppState.currentUser.uid)
+                    .set({
+                        displayName: AppState.currentUser.displayName,
+                        email: AppState.currentUser.email,
+                        photoURL: AppState.currentUser.photoURL,
+                        friends: AppState.friends,
+                        lastSeen: new Date().toISOString(),
+                        online: navigator.onLine
+                    }, { merge: true });
+
+                console.log("Dados salvos com sucesso!");
+            } catch (error) {
+                console.error("Erro ao salvar dados:", error);
+            }
+        }
+
+        // =============================================
+        // INICIALIZAÇÃO
+        // =============================================
+        async function loadUserAvatars() {
+            try {
+                const usersSnapshot = await firebase.firestore().collection('users').get();
+                usersSnapshot.forEach(doc => {
+                    if (doc.data().photoURL) {
+                        AppState.userAvatars[doc.id] = doc.data().photoURL;
+                    }
+                });
+            } catch (error) {
+                console.error("Erro ao carregar avatares:", error);
+            }
+        }
+
+        // =============================================
+        // EVENTOS DE BOTÕES
+        // =============================================
+        document.getElementById('createGroupBtn').addEventListener('click', createGroup);
+    </script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <title>Tokyo Revengers: Battle Gangs</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+    :root {
+      --primary: #ff3333;
+      --primary-dark: #cc0000;
+      --accent: #ffd700;
+      --header-height: 60px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      height: -webkit-fill-available;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: 
+        url('tóquio revengers1.jpg') center top no-repeat, 
+        url('Tokyo Revengers símbolo.jpg') repeat, 
+        linear-gradient(135deg, #1a1a1a, #2d2d2d);
+      background-size: cover, auto;
+      color: white;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .header {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 0.5rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      height: var(--header-height);
+      display: flex;
+      align-items: center;
+      will-change: transform;
+      transition: transform 0.3s ease;
+    }
+
+    .header.hidden {
+      transform: translateY(-100%);
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1rem;
+    }
+
+    .logo {
+      color: var(--primary);
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      font-weight: bold;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      transition: color 0.3s ease;
+      font-size: clamp(0.8rem, 2vw, 0.9rem);
+      padding: 0.5rem;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--primary);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+    }
+
+    .menu-toggle {
+      display: none;
+      cursor: pointer;
+      font-size: 1.5rem;
+      background: none;
+      border: none;
+      color: white;
+      padding: 0.5rem;
+      transition: color 0.3s ease;
+    }
+
+    .menu-toggle:hover {
+      color: var(--primary);
+    }
+
+    .hero {
+      min-height: 100vh;
+      padding: calc(var(--header-height) + 2rem) 2rem 4rem;
+      text-align: center;
+      background: url('/api/placeholder/1200/800') center/cover;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-attachment: fixed;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6));
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: clamp(1.5rem, 5vw, 2rem);
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 20px;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      animation: fadeIn 1s ease-out;
+      transform: translateZ(0);
+    }
+
+    .section {
+      padding: 4rem max(2rem, 5vw);
+      max-width: 1200px;
+      margin: 0 auto;
+      scroll-margin-top: var(--header-height);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: clamp(1.5rem, 4vw, 2rem);
+      margin-bottom: 2rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .highlight {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .section-title {
+      color: var(--primary);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      margin-bottom: 1.5rem;
+      text-shadow: 0 0 10px rgba(255, 51, 51, 0.3);
+    }
+
+    .cta-section {
+      text-align: center;
+      padding: clamp(2rem, 6vw, 3rem);
+      background: linear-gradient(45deg, rgba(255, 51, 51, 0.1), rgba(0, 0, 0, 0.2));
+      border-radius: 20px;
+      margin-top: 3rem;
+    }
+
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: white;
+      padding: clamp(0.8rem, 3vw, 1rem) clamp(1.5rem, 5vw, 2.5rem);
+      border-radius: 50px;
+      text-decoration: none;
+      margin-top: 2rem;
+      transition: all 0.3s ease;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      gap: 0.5rem;
+      white-space: nowrap;
+      border: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cta-button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 51, 51, 0.4);
+    }
+
+    @keyframes fadeIn {
+      from { 
+        opacity: 0; 
+        transform: translateY(20px) translateZ(0);
+      }
+      to { 
+        opacity: 1; 
+        transform: translateY(0) translateZ(0);
+      }
+    }
+
+    @media (hover: hover) {
+      .nav-links a:hover {
+        color: var(--primary);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: fixed;
+        top: var(--header-height);
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.95);
+        flex-direction: column;
+        padding: 1rem;
+        gap: 1rem;
+        text-align: center;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        transform: translateY(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .nav-links.active {
+        display: flex;
+        transform: translateY(0);
+      }
+
+      .section {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <nav class="nav">
+      <a href="#" class="logo">
+        <i class="fas fa-bolt"></i>
+        Tokyo Revengers: Battle Gangs
+      </a>
+      <button class="menu-toggle">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="nav-links">
+        <a href="info.html">Início</a>
+        <a href="O que você encontrará nesse mundo.html">O que você encontrará nesse mundo?</a>
+        <a href="Como funciona.html">Como funciona?</a>
+        <a href="Rank e Cards.html">Rank e Card's</a>
+      </div>
+    </nav>
+  </header>
+
+  <section id="hero" class="hero">
+    <div class="hero-content">
+      <h1>O que é esse<span class="highlight"> RPG?</span></h1>
+      <p>Um RPG estratégico de gangues no submundo de Tóquio, onde cada decisão molda seu destino.</p>
+    </div>
+  </section>
+
+  <main>
+    <section id="about" class="section">
+      <div class="card">
+        <h2 class="section-title">🔴 O QUE É ESSE RPG?</h2>
+        <p>
+          Imagine um mundo onde suas decisões moldam não apenas o destino do seu personagem, mas também o equilíbrio de poder nas ruas de Tóquio. Este é um RPG narrativo e estratégico, uma experiência totalmente imersiva que combina ação intensa, escolhas impactantes e uma profunda personalização do seu personagem.
+        </p>
+        <p>
+          Ambientado no submundo das gangues japonesas, você será parte de uma história repleta de drama, rivalidades acirradas e momentos de tirar o fôlego. Cada escolha que você fizer influenciará sua trajetória: será você um líder destemido, um estrategista calculista ou um aliado leal pronto para sacrificar tudo por sua gangue? A cidade está viva, pulsando com desafios, perigos e oportunidades únicas para quem tiver coragem de enfrentá-los.
+        </p>
+      </div>
+    </section>
+
+    <section id="services" class="section">
+      <div class="card">
+        <h2 class="section-title">🔵 POR QUE PARTICIPAR?</h2>
+        <p>
+          Este RPG vai muito além de um simples jogo: é a chance de mergulhar em uma saga onde você é o protagonista. Aqui, você poderá viver o que sempre sonhou — lutar por respeito, conquistar territórios e deixar sua marca como uma verdadeira lenda das ruas de Tóquio.
+        </p>
+        <p>
+          Não se trata apenas de vencer batalhas, mas de construir uma história que será lembrada. Você terá a liberdade de criar estratégias, formar alianças com outros jogadores e enfrentar inimigos formidáveis em missões que desafiarão sua coragem e astúcia.
+        </p>
+        <p>
+          <span class="highlight">Quer ação?</span> Está repleto.<br>
+          <span class="highlight">Quer drama?</span> Prepare-se para decisões que colocarão sua lealdade e moralidade à prova.<br>
+          <span class="highlight">Quer personalização?</span> Crie um personagem único, moldado por suas escolhas e aspirações.
+        </p>
+        <p>
+          Participe porque esse é o seu momento de escrever sua própria lenda. Este não é apenas um RPG; é a oportunidade de viver uma jornada inesquecível, onde cada vitória será conquistada, e cada derrota será um aprendizado. Afinal, nas ruas de Tóquio, apenas os mais fortes e inteligentes sobrevivem.
+        </p>
+      </div>
+
+      <div class="cta-section">
+        <p style="font-size: clamp(1.2rem, 4vw, 1.5rem); color: var(--primary); font-weight: bold;">
+          Para uma experiência mais personalizada, adicione a foto e o nome do seu personagem ao perfil do WhatsApp.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+  </script>
+
+   <footer style="
+  background-color: #1a1a1a; 
+  color: #ffffff; 
+  text-align: center; 
+  padding: 5px 10px; 
+  font-size: 12px; 
+  border-top: 1px solid #e62429; 
+  width: 100%; 
+  position: fixed; 
+  bottom: 0; 
+  left: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;">
+  <p style="margin: 0;">&copy; 2025 Halley Michel. Todos os direitos reservados.</p>
+</footer>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./service-worker.js')
+            .then(() => console.log('Service Worker registrado com sucesso!'))
+            .catch(error => console.log('Erro ao registrar Service Worker:', error));
+    }
+</script>
+
+</body>
+</html>

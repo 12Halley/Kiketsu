@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <title>Tokyo Revengers: Battle Gangs - Sistema de Ranks</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+    :root {
+      --primary: #ff3333;
+      --primary-dark: #cc0000;
+      --accent: #ffd700;
+      --header-height: 60px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #000000, #1a1a1a);
+      color: white;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 0.5rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      height: var(--header-height);
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1rem;
+    }
+
+    .logo {
+      color: var(--primary);
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      font-weight: bold;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      transition: color 0.3s ease;
+      font-size: clamp(0.8rem, 2vw, 0.9rem);
+      padding: 0.5rem;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .menu-toggle {
+      display: none;
+      cursor: pointer;
+      font-size: 1.5rem;
+      background: none;
+      border: none;
+      color: white;
+      padding: 0.5rem;
+    }
+
+    .hero-container {
+      width: 100%;
+      height: 100vh;
+      position: relative;
+      background: url('tóquio revengers2.jpg') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 3rem;
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+      max-width: 800px;
+      width: 90%;
+      margin: 0 auto;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 1s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+      text-shadow: 0 0 20px rgba(255, 51, 51, 0.5);
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .hero-description {
+      font-size: clamp(1.1rem, 2vw, 1.3rem);
+      color: white;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+
+    .main-content {
+      background: url('Tokyo Revengers símbolo.jpg') repeat;
+      position: relative;
+      padding: 4rem 0;
+    }
+
+    .content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .section {
+      background: rgba(0, 0, 0, 0.9);
+      border-radius: 20px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .section-title {
+      color: var(--primary);
+      font-size: clamp(1.8rem, 4vw, 2.3rem);
+      margin-bottom: 2rem;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(255, 51, 51, 0.3);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 1rem;
+    }
+
+    .rank-card {
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 15px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .rank-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      border-color: var(--primary);
+    }
+
+    .rank-title {
+      color: var(--accent);
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .rank-info {
+      margin-left: 1.5rem;
+    }
+
+    .rank-info ul {
+      list-style-type: none;
+    }
+
+    .rank-info li {
+      margin-bottom: 0.8rem;
+      position: relative;
+      padding-left: 1.5rem;
+    }
+
+    .rank-info li::before {
+      content: "•";
+      color: var(--accent);
+      position: absolute;
+      left: 0;
+      font-size: 1.2em;
+    }
+
+    .download-section {
+      text-align: center;
+      padding: 3rem;
+      background: rgba(0, 0, 0, 0.8);
+      border-radius: 20px;
+      margin-top: 4rem;
+      border: 1px solid var(--primary);
+    }
+
+    .download-buttons-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .download-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem 2rem;
+      margin: 0.8rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      color: white;
+      font-size: 1rem;
+      min-width: 200px;
+    }
+
+    .rank-c-btn { background: linear-gradient(135deg, #000000, #333333); }
+    .rank-b-btn { background: linear-gradient(135deg, #50c878, #3da05c); }
+    .rank-a-btn { background: linear-gradient(135deg, #ffd700, #ccac00); color: black; }
+    .rank-s-btn { background: linear-gradient(135deg, #ff4500, #cc3700); }
+
+    .download-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      opacity: 0.9;
+    }
+
+    .download-button:active {
+      transform: translateY(0);
+    }
+
+    .downloaded {
+      background: #45a049 !important;
+      pointer-events: none;
+    }
+
+    footer {
+      background: #000000;
+      color: #ffffff;
+      text-align: center;
+      padding: 1.5rem;
+      border-top: 2px solid var(--primary);
+    }
+
+    footer p {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: fixed;
+        top: var(--header-height);
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.95);
+        flex-direction: column;
+        padding: 1rem;
+      }
+
+      .nav-links.active {
+        display: flex;
+      }
+
+      .hero-content {
+        padding: 2rem;
+      }
+
+      .section {
+        padding: 1.5rem;
+      }
+
+      .rank-card {
+        padding: 1.5rem;
+      }
+
+      .download-button {
+        width: 90%;
+        margin: 0.5rem auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-content {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <a href="info.html" class="logo">
+        <i class="fas fa-bolt"></i>
+        Tokyo Revengers: Battle Gangs
+      </a>
+      <button class="menu-toggle">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="nav-links">
+        <a href="index.html">Início</a>
+        <a href="O que é este RPG.html">O que é este RPG?</a>
+        <a href="O que você encontrará nesse mundo.html">O que você encontrará?</a>
+        <a href="Como funciona.html">Como funciona?</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="hero-container">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1 class="hero-title">Ranks e Cards</h1>
+      <p class="hero-description">
+        Explore o sistema de progressão de Kiketsu: Battle Gangs. 
+        Suba de rank e torne-se o membro 
+        mais formidável das gangues de Tokyo.
+      </p>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <div class="content">
+      <section class="section">
+        <h2 class="section-title">⛩️ SISTEMA DE RANKS E PONTOS ⛩️</h2>
+        
+        <div class="rank-card">
+          <h2 class="rank-title">1️⃣ COMO SUBIR DE RANK</h2>
+          <div class="rank-info">
+            <p>Os personagens evoluem de rank ao longo do jogo ao completarem conquistas e desafios. Veja as formas de progressão:</p>
+            <br>
+            <p><strong>Vitórias em Duelos:</strong></p>
+            <ul>
+              <li>Vencer 5 duelos consecutivos garante uma promoção.</li>
+              <li>Cada vitória concede pontos de prestígio.</li>
+            </ul>
+            <br>
+            <p><strong>Missões Concluídas:</strong></p>
+            <ul>
+              <li>Missões desafiadoras concedem pontos extras (ex.: resgatar aliados, conquistar territórios).</li>
+            </ul>
+            <br>
+            <p><strong>Participação em Eventos:</strong></p>
+            <ul>
+              <li>Eventos como "Batalhas de Gangues" e "Torneios" podem garantir promoções.</li>
+            </ul>
+            <br>
+            <p><strong>Decisão do Mestre:</strong></p>
+            <ul>
+              <li>O mestre do RPG pode conceder ranks por boa interpretação e contribuição narrativa.</li>
+            </ul>
+          </div>
+        </div>
+
+
+      <section class="section">
+        <div class="rank-card">
+          <h2 class="rank-title">2️⃣ REGRAS POR RANK</h2>
+          <div class="rank-info">
+            <p><strong>Bônus de cada rank:</strong></p>
+            <br>
+            <p><strong>Rank C [☪️]:</strong></p>
+            <ul>
+              <li>Ataques básicos, sem modificadores.</li>
+              <li>Card's de até 3 estrelas.</li>
+            </ul>
+            <br>
+            <p><strong>Rank B [☮️]:</strong></p>
+            <ul>
+              <li>Ataques mais eficazes.</li>
+              <li>Card's de até 6 estrelas.</li>
+            </ul>
+            <br>
+            <p><strong>Rank A [🪯]:</strong></p>
+            <ul>
+              <li>Ataques melhorados, duas ações por turno, bônus de resistência (+5 HP/turno).</li>
+              <li>Card's de até 9 estrelas.</li>
+            </ul>
+            <br>
+            <p><strong>Rank S [☯️]:</strong></p>
+            <ul>
+              <li>Habilidades exclusivas (ex.: ataques devastadores, esquivas perfeitas).</li>
+              <li>Bônus de resistência (+10 HP e EC/turno).</li>
+              <li>Card's de até 12 estrelas.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rank-card">
+          <h2 class="rank-title">3️⃣ HABILIDADES ESPECÍFICAS</h2>
+          <div class="rank-info">
+            <p><strong>Rank A:</strong></p>
+            <ul>
+              <li>"Contra-Ataque": Permite atacar e defender no mesmo turno (1 vez por combate).</li>
+            </ul>
+            <br>
+            <p><strong>Rank S:</strong></p>
+            <ul>
+              <li>"Finalização": Reduz o HP do inimigo a 0 com um ataque bem-sucedido.</li>
+              <li>"Contra-Ataque": Pode ser usado 2 vezes por combate.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rank-card">
+          <h2 class="rank-title">4️⃣ SISTEMA DE PONTUAÇÃO</h2>
+          <div class="rank-info">
+            <ul>
+              <li>Vitória em duelo: +3 pontos.</li>
+              <li>Missão concluída: +5 pontos.</li>
+              <li>Evento especial: +10 pontos.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rank-card">
+          <h2 class="rank-title">5️⃣ REQUISITOS PARA SUBIR DE RANK</h2>
+          <div class="rank-info">
+            <ul>
+              <li>C → B: 70 pontos.</li>
+              <li>B → A: 130 pontos.</li>
+              <li>A → S: 210 pontos.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rank-card">
+          <h2 class="rank-title">6️⃣ HP E EC POR RANK</h2>
+          <div class="rank-info">
+            <ul>
+              <li>Rank C [☪️]: HP: 100 | EC: 70</li>
+              <li>Rank B [☮️]: HP: 200 | EC: 130</li>
+              <li>Rank A [🪯]: HP: 350 | EC: 250</li>
+              <li>Rank S [☯️]: HP: 500 | EC: 370</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rank-card">
+          <h2 class="rank-title">7️⃣ SISTEMA DE PONTOS</h2>
+          <div class="rank-info">
+            <p><strong>Como Funcionam os Pontos?</strong></p>
+            <p>Os pontos medem o progresso dos personagens e possibilitam:</p>
+            <ul>
+              <li>A ascensão nos ranks (de C a S).</li>
+              <li>A aquisição de itens como armas e melhorias.</li>
+            </ul>
+            <br>
+            <p><strong>Como Ganhar Pontos?</strong></p>
+            <p>1. Vitórias em Duelos:</p>
+            <ul>
+              <li>Vitória comum: +3 pontos.</li>
+              <li>Vitória contra um jogador de rank superior: +5 pontos.</li>
+            </ul>
+            <br>
+            <p>2. Missões Concluídas:</p>
+            <ul>
+              <li>Missões simples: +2 pontos.</li>
+              <li>Missões intermediárias: +5 pontos.</li>
+              <li>Missões complexas: +10 pontos.</li>
+            </ul>
+            <br>
+            <p>3. Eventos Especiais:</p>
+            <ul>
+              <li>Vitória em torneios: +15 pontos.</li>
+              <li>Contribuição relevante à história: +3 pontos extras.</li>
+            </ul>
+            <br>
+            <p>4. Interpretação e Criatividade:</p>
+            <ul>
+              <li>Desempenho excepcional: +2 pontos.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rank-card">
+          <h2 class="rank-title">8️⃣ COMPRA DE ITENS</h2>
+          <div class="rank-info">
+            <p><strong>Itens Disponíveis:</strong></p>
+            <br>
+            <p><strong>Armas Brancas:</strong></p>
+            <ul>
+              <li>Faca de Combate: +15 de dano (10 pontos).</li>
+              <li>Katana: +35 de dano (28 pontos).</li>
+              <li>Navalha: +20 de dano (15 pontos).</li>
+            </ul>
+            <br>
+            <p><strong>Armas Pesadas:</strong></p>
+            <ul>
+              <li>Bastão de Ferro: Reduz defesa do inimigo em 50% e retira 25% de EC (20 pontos).</li>
+              <li>Taco de Baseball: +25 de dano (20 pontos).</li>
+            </ul>
+            <br>
+            <p><strong>Itens de Defesa:</strong></p>
+            <ul>
+              <li>Escudo Improvisado de Madeira: -10 de dano por 1 ataque (10 pontos).</li>
+              <li>Capacete de Moto: -8 de dano por 1 ataque (5 pontos).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+        <div class="download-section">
+    <h2 class="rank-title">🎴 DOWNLOAD DE CARDS 🎴</h2>
+    <p>Outros rankings disponíveis no WhatsApp </p>
+    <br>
+    <div class="download-buttons-container">
+      <button class="download-button rank-s-btn" onclick="downloadCards('C')">
+        <i class="fas fa-download"></i> Cards Rank C
+      </button>
+    </div>
+  </div>
+
+<script>
+  // Controle do menu toggle
+   const menuToggle = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+
+  // Função para download dos arquivos
+  async function downloadCards(rank) {
+    const button = event.target.closest('.download-button');
+    const icon = button.querySelector('i');
+
+    // Mapeamento dos arquivos - agora apontando diretamente para os ZIPs
+    const files = {
+      C: "rank-c.zip",
+      B: "rank-b.zip",
+      A: "rank-a.zip",
+      S: "rank-s.zip"
+    };
+
+    try {
+      // Verifica se o arquivo existe antes de iniciar o download
+      const response = await fetch(files[rank]);
+
+      if (response.ok) {
+        // Altera o visual do botão
+        button.classList.add('downloaded');
+        icon.className = 'fas fa-check';
+
+        // Inicia o download
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Cards_Rank_${rank}.zip`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+
+        // Reset do botão após 3 segundos
+        setTimeout(() => {
+          button.classList.remove('downloaded');
+          icon.className = 'fas fa-download';
+        }, 3000);
+      } else {
+        throw new Error('Arquivo não encontrado');
+      }
+    } catch (error) {
+      alert("Erro ao baixar o arquivo. Verifique se os arquivos ZIP existem no diretório.");
+      console.error('Erro:', error);
+
+      // Reset do botão em caso de erro
+      button.classList.remove('downloaded');
+      icon.className = 'fas fa-download';
+    }
+  }
+</script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./service-worker.js')
+            .then(() => console.log('Service Worker registrado com sucesso!'))
+            .catch(error => console.log('Erro ao registrar Service Worker:', error));
+    }
+</script>
+
+</body>
+</html>

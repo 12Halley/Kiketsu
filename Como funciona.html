@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <title>Kiketsu: Battle Gangs</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+    :root {
+      --primary: #ff3333;
+      --primary-dark: #cc0000;
+      --accent: #ffd700;
+      --header-height: 60px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      height: -webkit-fill-available;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: 
+        url('tóquio revengers3.jpg') center top no-repeat, 
+        url('Tokyo Revengers símbolo.jpg') repeat, 
+        linear-gradient(135deg, #1a1a1a, #2d2d2d);
+      background-size: cover, auto;
+      color: white;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .header {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 0.5rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      height: var(--header-height);
+      display: flex;
+      align-items: center;
+      will-change: transform;
+      transition: transform 0.3s ease;
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1rem;
+    }
+
+    .logo {
+      color: var(--primary);
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      font-weight: bold;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      transition: color 0.3s ease;
+      font-size: clamp(0.8rem, 2vw, 0.9rem);
+      padding: 0.5rem;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--primary);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+    }
+
+    .menu-toggle {
+      display: none;
+      cursor: pointer;
+      font-size: 1.5rem;
+      background: none;
+      border: none;
+      color: white;
+      padding: 0.5rem;
+      transition: color 0.3s ease;
+    }
+
+    .hero {
+      min-height: 100vh;
+      padding: calc(var(--header-height) + 2rem) 2rem 4rem;
+      text-align: center;
+      background: url('/api/placeholder/1200/800') center/cover;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-attachment: fixed;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6));
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: clamp(1.5rem, 5vw, 2rem);
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 20px;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      animation: fadeIn 1s ease-out;
+      transform: translateZ(0);
+    }
+
+    .section {
+      padding: 4rem max(2rem, 5vw);
+      max-width: 1200px;
+      margin: 0 auto;
+      scroll-margin-top: var(--header-height);
+    }
+
+    .gameplay-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: clamp(1.5rem, 4vw, 2rem);
+      margin-bottom: 2rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+    }
+
+    .gameplay-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .gameplay-title {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .gameplay-subtitle {
+      font-size: clamp(1.2rem, 3vw, 1.5rem);
+      color: var(--accent);
+      margin: 2rem 0 1rem;
+    }
+
+    .highlight {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .mechanic-list {
+      display: grid;
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .mechanic-item {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 1.5rem;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .cta-section {
+      text-align: center;
+      padding: clamp(2rem, 6vw, 3rem);
+      background: linear-gradient(45deg, rgba(255, 51, 51, 0.1), rgba(0, 0, 0, 0.2));
+      border-radius: 20px;
+      margin-top: 3rem;
+    }
+
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: white;
+      padding: clamp(0.8rem, 3vw, 1rem) clamp(1.5rem, 5vw, 2.5rem);
+      border-radius: 50px;
+      text-decoration: none;
+      margin-top: 2rem;
+      transition: all 0.3s ease;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      gap: 0.5rem;
+      white-space: nowrap;
+      border: none;
+    }
+
+    .cta-button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 51, 51, 0.4);
+    }
+
+    @keyframes fadeIn {
+      from { 
+        opacity: 0; 
+        transform: translateY(20px) translateZ(0);
+      }
+      to { 
+        opacity: 1; 
+        transform: translateY(0) translateZ(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: fixed;
+        top: var(--header-height);
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.95);
+        flex-direction: column;
+        padding: 1rem;
+        gap: 1rem;
+        text-align: center;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        transform: translateY(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .nav-links.active {
+        display: flex;
+        transform: translateY(0);
+      }
+
+      .section {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <a href="#" class="logo">
+        <i class="fas fa-bolt"></i>
+        Kiketsu: Battle Gangs
+      </a>
+      <button class="menu-toggle">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="nav-links">
+        <a href="info.html">Início</a>
+        <a href="O que é este RPG.html">O que é esse RPG?</a>
+        <a href="O que você encontrará nesse mundo.html">O que você encontrará nesse mundo?</a>
+        <a href="Rank e Cards.html">Rank e Card's</a>
+      </div>
+    </nav>
+  </header>
+
+  <section id="hero" class="hero">
+    <div class="hero-content">
+      <h1>Como funciona o <span class="highlight">Battle Gangs?</span></h1>
+      <p>Descubra os segredos e mecânicas que fazem deste RPG uma experiência única</p>
+    </div>
+  </section>
+
+  <main>
+    <section class="section">
+      <div class="gameplay-card">
+        <h2 class="gameplay-title">
+          <i class="fas fa-gamepad"></i>
+          Como Funciona?
+        </h2>
+        <p>
+          Mergulhe em uma experiência única que combina uma narrativa cativante, escolhas estratégicas e interação constante com outros jogadores. Controle o destino do seu personagem em um mundo vivo e em constante mudança, onde cada decisão importa. Conflitos intensos, alianças estratégicas e reviravoltas inesperadas farão você repensar cada passo. Aqui, o seu instinto e planejamento são suas maiores armas.
+        </p>
+
+        <div class="mechanic-list">
+          <div class="mechanic-item">
+            <h3>🎲 Sistema de Combate</h3>
+            <p>Duelos dinâmicos baseados em cartas estratégicas e habilidades únicas do seu personagem. Cada movimento conta em batalhas intensas que podem definir o destino da sua gangue.</p>
+          </div>
+
+          <div class="mechanic-item">
+            <h3>🏰 Gestão de Território</h3>
+            <p>Conquiste e defenda territórios, estabeleça bases e fortaleça sua influência. Cada área controlada oferece vantagens estratégicas e recursos únicos.</p>
+          </div>
+
+          <div class="mechanic-item">
+            <h3>👥 Sistema de Alianças</h3>
+            <p>Forme alianças táticas, negocie acordos e construa uma rede de aliados confiáveis. A política entre gangues é tão importante quanto a força bruta.</p>
+          </div>
+
+          <div class="mechanic-item">
+            <h3>📈 Progressão de Personagem</h3>
+            <p>Desenvolva seu personagem através de um sistema profundo de habilidades, equipamentos e reputação. Cada vitória e decisão molda sua lenda.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="gameplay-card">
+        <h2 class="gameplay-title">
+          <i class="fas fa-fire"></i>
+          Este é o Seu Momento de Brilhar!
+        </h2>
+        <p>
+          A oportunidade de se tornar uma lenda está nas suas mãos. Lidere sua gangue até o topo, conquistando respeito e territórios, ou sucumba à pressão dos rivais. As ruas de Tóquio são implacáveis, um campo de batalha onde apenas os mais corajosos e determinados encontram sucesso. Para aqueles que ousam sonhar grande, as possibilidades são infinitas – e a glória, eterna.
+        </p>
+
+        <div class="mechanic-list">
+          <div class="mechanic-item">
+            <h3>🎯 Missões Dinâmicas</h3>
+            <p>Participe de missões desafiadoras que testam suas habilidades e estratégia. Cada missão é uma oportunidade de provar seu valor e ganhar recompensas únicas.</p>
+          </div>
+
+          <div class="mechanic-item">
+            <h3>🌟 Eventos Especiais</h3>
+            <p>Eventos temáticos regulares trazem novos desafios e oportunidades de glória. Destaque-se em torneios, raids e missões especiais.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-section">
+        <p style="font-size: clamp(1.2rem, 4vw, 1.5rem); color: var(--primary); font-weight: bold;">
+          Para uma experiência mais personalizada, adicione a foto e o nome do seu personagem ao perfil do WhatsApp.
+        </p>
+      </div>
+    </section>
+  </main>
+
+    <script>
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+  </script>
+     
+ 
+   <footer style="
+  background-color: #1a1a1a; 
+  color: #ffffff; 
+  text-align: center; 
+  padding: 5px 10px; 
+  font-size: 12px; 
+  border-top: 1px solid #e62429; 
+  width: 100%; 
+  position: fixed; 
+  bottom: 0; 
+  left: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;">
+  <p style="margin: 0;">&copy; 2025 Halley Michel. Todos os direitos reservados.</p>
+</footer>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./service-worker.js')
+            .then(() => console.log('Service Worker registrado com sucesso!'))
+            .catch(error => console.log('Erro ao registrar Service Worker:', error));
+    }
+</script>
+ 
+</body>
+</html>
